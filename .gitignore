@@ -1,0 +1,16 @@
+# Environment secrets
+.env
+.env.local
+
+# Runtime SQLite database & uploaded images (auto-created by server.py)
+data/
+uploads/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/

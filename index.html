@@ -1,0 +1,1272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FindIt AI – Smart Campus Lost &amp; Found System</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Demo Mode Top Strip -->
+  <div id="demoBanner" class="demo-banner" role="region" aria-label="Hackathon Demo Controls">
+    <div class="container demo-banner-inner">
+      <div class="demo-status">
+        <span class="badge badge-demo">DEMO MODE ACTIVE</span>
+        <span class="demo-text">
+          Simulated AI &amp; local browser storage enabled (no paid APIs required).
+        </span>
+      </div>
+      <div class="demo-actions">
+        <button type="button" id="demoToggleBtn" class="btn btn-xs btn-outline-light" aria-pressed="true">
+          Turn Demo Mode Off
+        </button>
+        <button type="button" id="demoSimulateBtn" class="btn btn-xs btn-white">
+          + Simulate Live Match
+        </button>
+        <button type="button" id="demoGuideBtn" class="btn btn-xs btn-outline-light">
+          Judge Tour
+        </button>
+        <button type="button" id="demoResetBtn" class="btn btn-xs btn-outline-light">
+          Reset Sample Data
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Navigation Bar -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="#home" class="brand" data-nav="home">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+            <path d="M11 8v6"></path>
+            <path d="M8 11h6"></path>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>FindIt AI</strong>
+          <small>Campus Lost &amp; Found</small>
+        </span>
+      </a>
+
+      <button type="button" id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="primaryNav">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+
+      <nav id="primaryNav" class="nav-links" aria-label="Primary Navigation">
+        <button type="button" class="nav-link active" data-page="home">Home</button>
+        <button type="button" class="nav-link" data-page="dashboard">Dashboard</button>
+        <button type="button" class="nav-link" data-page="report-lost">Report Lost</button>
+        <button type="button" class="nav-link" data-page="report-found">Report Found</button>
+        <button type="button" class="nav-link" data-page="match-finder">
+          AI Match Finder
+          <span id="navMatchCount" class="nav-pill">0</span>
+        </button>
+        <button type="button" class="nav-link" data-page="verification">Verify Ownership</button>
+        <button type="button" class="nav-link" data-page="notifications">
+          Notifications
+          <span id="navNotifCount" class="nav-pill nav-pill-alert">0</span>
+        </button>
+        <button type="button" class="nav-link" data-page="agents">AI Agents</button>
+        <button type="button" class="nav-link" data-page="profile">My Profile</button>
+        <div id="navAuthArea" class="nav-auth-area">
+          <button type="button" id="navAuthBtn" class="nav-link nav-auth-btn" data-page="auth">
+            Login / Sign Up
+          </button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Toast Container for Notification Agent -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- ==================== 0. LOGIN & REGISTRATION PAGE ==================== -->
+    <section id="page-auth" class="page" aria-labelledby="auth-app-title">
+      <div class="container">
+        <div class="auth-shell">
+          <div class="auth-info-panel">
+            <div class="auth-brand-pill">
+              <span class="pulse-dot"></span>
+              Smart Campus Recovery Portal
+            </div>
+            <h1 id="auth-app-title" class="auth-main-title">Lost &amp; Found Detective</h1>
+            <p class="auth-lead">
+              Sign in with your campus email or Indian mobile number (+91), or create an account to report lost items, upload photographs, run AI image &amp; text matching, and claim belongings safely.
+            </p>
+            <ul class="auth-highlights">
+              <li>
+                <strong>AI Image &amp; Text Matching</strong>
+                <span>Compares real 4&times;4 pixel color signatures, categories, locations, and descriptions—never random scores.</span>
+              </li>
+              <li>
+                <strong>Privacy-Safe Claim Workflow</strong>
+                <span>Private identifying clues, emails, and phone numbers stay hidden while reporters verify and chat safely.</span>
+              </li>
+              <li>
+                <strong>Secure SQLite &amp; PBKDF2 Auth</strong>
+                <span>Passwords are salted and hashed with PBKDF2-SHA256 on the Python backend—never stored in plain text.</span>
+              </li>
+            </ul>
+            <div class="auth-demo-box">
+              <div>
+                <strong>Demo Student Account</strong>
+                <div class="auth-demo-creds">
+                  Email: <code>alex.student@campus.edu</code> &bull; Phone: <code>+91 9876543210</code> &bull; Pass: <code>Campus@123</code>
+                </div>
+              </div>
+              <button type="button" id="quickDemoLoginBtn" class="btn btn-secondary btn-sm">
+                Fill &amp; Sign In Demo
+              </button>
+            </div>
+          </div>
+
+          <div class="auth-card">
+            <div class="auth-tabs" role="tablist" aria-label="Authentication Mode">
+              <button type="button" id="authTabLogin" class="auth-tab active" role="tab" aria-selected="true">
+                Login
+              </button>
+              <button type="button" id="authTabSignup" class="auth-tab" role="tab" aria-selected="false">
+                Create Account
+              </button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="authLoginForm" class="auth-form" novalidate>
+              <h2 class="auth-form-heading">Welcome Back</h2>
+              <p class="auth-form-sub">Sign in with your college email, personal Gmail/email, +91 mobile number, or Google account.</p>
+
+              <div class="login-method-pills" role="group" aria-label="Login Options">
+                <button type="button" id="loginMethodEmailBtn" class="chip-btn active">Continue with Email</button>
+                <button type="button" id="loginMethodPhoneBtn" class="chip-btn">Continue with Phone Number</button>
+                <button type="button" id="loginMethodOtpBtn" class="chip-btn">Phone OTP</button>
+              </div>
+
+              <div id="authProtectedNotice" class="form-error" role="alert" hidden></div>
+
+              <div id="loginEmailGroup" class="form-group">
+                <label for="loginEmailInput">Email Address (College or Personal) <span class="required">*</span></label>
+                <input type="email" id="loginEmailInput" class="input" placeholder="name@gmail.com or student@campus.edu" autocomplete="email" />
+              </div>
+
+              <div id="loginPhoneGroup" class="form-group" hidden>
+                <label for="loginPhoneInput">Indian Mobile Number <span class="required">*</span></label>
+                <div class="phone-input-group">
+                  <span class="country-prefix">+91</span>
+                  <input type="tel" id="loginPhoneInput" class="input" placeholder="9876543210" maxlength="10" inputmode="numeric" />
+                </div>
+              </div>
+
+              <div id="loginPasswordGroup" class="form-group">
+                <div class="label-row">
+                  <label for="loginPasswordInput">Password <span class="required">*</span></label>
+                  <button type="button" id="forgotPasswordBtn" class="link-btn">
+                    Forgot Password?
+                  </button>
+                </div>
+                <div class="password-input-wrap">
+                  <input type="password" id="loginPasswordInput" class="input" placeholder="Enter your password" autocomplete="current-password" />
+                  <button type="button" id="toggleLoginPasswordBtn" class="password-toggle-btn" aria-label="Show password">
+                    Show
+                  </button>
+                </div>
+              </div>
+
+              <!-- Real Twilio OTP Panel (honestly indicates if Twilio .env keys are needed) -->
+              <div id="loginOtpGroup" class="otp-panel" hidden>
+                <div id="otpConfigNotice" class="privacy-notice">
+                  <span>
+                    <strong>Twilio Verify OTP Status:</strong>
+                    <span id="otpStatusText">Checking external SMS service configuration...</span>
+                  </span>
+                </div>
+                <div class="otp-row">
+                  <button type="button" id="sendLoginOtpBtn" class="btn btn-secondary btn-sm">Send SMS OTP</button>
+                  <button type="button" id="resendLoginOtpBtn" class="btn btn-outline btn-sm" disabled>Resend OTP</button>
+                  <input type="text" id="loginOtpCodeInput" class="input input-sm" placeholder="Enter OTP" maxlength="8" inputmode="numeric" />
+                </div>
+              </div>
+
+              <div id="loginErrorBox" class="form-error" role="alert" hidden></div>
+              <div id="loginSuccessBox" class="auth-success-msg" role="status" hidden></div>
+
+              <div class="auth-btn-stack">
+                <button type="submit" id="loginSubmitBtn" class="btn btn-primary btn-lg btn-block">
+                  Login
+                </button>
+                <div class="auth-divider"><span>or</span></div>
+                <button type="button" id="googleSignInBtn" class="btn btn-google btn-lg btn-block">
+                  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                    <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                    <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+                    <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+                    <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+                  </svg>
+                  Continue with Google
+                </button>
+                <button type="button" id="goToSignupBtn" class="btn btn-outline btn-lg btn-block">
+                  Sign Up / Create Account
+                </button>
+              </div>
+            </form>
+
+            <!-- Registration Form -->
+            <form id="authSignupForm" class="auth-form" hidden novalidate>
+              <h2 class="auth-form-heading">Create Account</h2>
+              <p class="auth-form-sub">Register using any college email, personal Gmail, or other valid email plus your +91 mobile number.</p>
+
+              <div class="form-group">
+                <label for="signupNameInput">Full Name <span class="required">*</span></label>
+                <input type="text" id="signupNameInput" class="input" placeholder="e.g., Priya Sharma" autocomplete="name" required />
+              </div>
+
+              <div class="form-group">
+                <label for="signupEmailInput">Email Address (College or Personal) <span class="required">*</span></label>
+                <input type="email" id="signupEmailInput" class="input" placeholder="name@gmail.com or student@campus.edu" autocomplete="email" required />
+              </div>
+
+              <div class="form-group">
+                <label for="signupPhoneInput">Indian Mobile Number <span class="required">*</span></label>
+                <div class="phone-input-group">
+                  <span class="country-prefix">+91</span>
+                  <input type="tel" id="signupPhoneInput" class="input" placeholder="10-digit mobile (e.g. 9876543210)" maxlength="10" inputmode="numeric" required />
+                </div>
+              </div>
+
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="signupPasswordInput">Password <span class="required">*</span></label>
+                  <div class="password-input-wrap">
+                    <input type="password" id="signupPasswordInput" class="input" placeholder="Strong password" autocomplete="new-password" required />
+                    <button type="button" id="toggleSignupPasswordBtn" class="password-toggle-btn" aria-label="Show password">
+                      Show
+                    </button>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="signupConfirmInput">Confirm Password <span class="required">*</span></label>
+                  <div class="password-input-wrap">
+                    <input type="password" id="signupConfirmInput" class="input" placeholder="Re-enter password" autocomplete="new-password" required />
+                    <button type="button" id="toggleSignupConfirmBtn" class="password-toggle-btn" aria-label="Show confirm password">
+                      Show
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Live Strong Password Strength Indicator -->
+              <div class="password-strength-box" id="signupStrengthBox">
+                <div class="strength-header">
+                  <span>Password Strength:</span>
+                  <strong id="signupStrengthLabel">Not Entered</strong>
+                </div>
+                <div class="strength-meter-track">
+                  <div id="signupStrengthFill" class="strength-meter-fill"></div>
+                </div>
+                <ul class="strength-rules" id="signupStrengthRules">
+                  <li data-rule="length">Minimum 8 characters</li>
+                  <li data-rule="upper">At least one uppercase letter (A–Z)</li>
+                  <li data-rule="lower">At least one lowercase letter (a–z)</li>
+                  <li data-rule="number">At least one number (0–9)</li>
+                  <li data-rule="symbol">At least one special symbol (@, #, $, %, &amp;, etc.)</li>
+                </ul>
+              </div>
+
+              <div id="signupErrorBox" class="form-error" role="alert" hidden></div>
+
+              <div class="auth-btn-stack">
+                <button type="submit" class="btn btn-primary btn-lg btn-block">
+                  Create Account
+                </button>
+                <button type="button" id="goToLoginBtn" class="btn btn-outline btn-block">
+                  Already have an account? Login
+                </button>
+              </div>
+            </form>
+
+            <!-- Forgot Password Panel -->
+            <form id="forgotPasswordForm" class="auth-form" hidden novalidate>
+              <h2 class="auth-form-heading">Forgot Password</h2>
+              <p class="auth-form-sub">
+                Password recovery uses SMS OTP verification via Twilio Verify so accounts cannot be hijacked without verification.
+              </p>
+
+              <div id="forgotOtpNotice" class="privacy-notice">
+                <span id="forgotNoticeText">Checking SMS OTP configuration...</span>
+              </div>
+
+              <div class="form-group">
+                <label for="resetPhoneInput">Registered +91 Mobile Number <span class="required">*</span></label>
+                <div class="phone-input-group">
+                  <span class="country-prefix">+91</span>
+                  <input type="tel" id="resetPhoneInput" class="input" placeholder="9876543210" maxlength="10" inputmode="numeric" />
+                </div>
+              </div>
+
+              <div class="otp-row">
+                <button type="button" id="sendResetOtpBtn" class="btn btn-secondary btn-sm">Send Reset OTP</button>
+                <input type="text" id="resetOtpCodeInput" class="input input-sm" placeholder="OTP Code" maxlength="8" inputmode="numeric" />
+              </div>
+
+              <div class="form-group mt-12">
+                <label for="resetNewPasswordInput">New Password <span class="required">*</span></label>
+                <input type="password" id="resetNewPasswordInput" class="input" placeholder="At least 6 characters" />
+              </div>
+
+              <div id="resetErrorBox" class="form-error" role="alert" hidden></div>
+
+              <div class="auth-btn-stack">
+                <button type="submit" class="btn btn-primary btn-lg btn-block">
+                  Verify OTP &amp; Update Password
+                </button>
+                <button type="button" id="backToLoginBtn" class="btn btn-secondary btn-block">
+                  Back to Login
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 1. HOME PAGE ==================== -->
+    <section id="page-home" class="page active" aria-labelledby="home-title">
+      <div class="container">
+        <div class="hero-card">
+          <div class="hero-content">
+            <div class="hero-eyebrow">
+              <span class="pulse-dot"></span>
+              Problem Statement: The Lost &amp; Found Detective
+            </div>
+            <h1 id="home-title" class="hero-title">
+              FindIt AI – Smart Campus Lost &amp; Found System
+            </h1>
+            <p class="hero-subtitle">
+              An intelligent campus recovery platform where four specialized AI agents work together to analyze item photos, match lost and found reports, protect private identifying details during ownership checks, and notify students in seconds.
+            </p>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-primary btn-lg" data-go="dashboard">
+                Get Started
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14"></path>
+                  <path d="m12 5 7 7-7 7"></path>
+                </svg>
+              </button>
+              <button type="button" class="btn btn-secondary btn-lg" data-go="report-lost">
+                Report a Lost Item
+              </button>
+              <button type="button" class="btn btn-outline btn-lg" data-go="report-found">
+                Report a Found Item
+              </button>
+            </div>
+            <div class="hero-trust">
+              <span class="trust-chip">Runs 100% in Browser (localStorage)</span>
+              <span class="trust-chip">No Paid APIs Required</span>
+              <span class="trust-chip">Privacy-Safe Verification</span>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <div class="detective-preview-card">
+              <div class="preview-header">
+                <span class="preview-title">Live Detective Snapshot</span>
+                <span class="badge badge-sim">Simulated AI Engine</span>
+              </div>
+              <div class="preview-stats-row">
+                <div class="mini-stat">
+                  <span class="mini-stat-label">Lost Reports</span>
+                  <strong id="homeStatLost" class="mini-stat-value">0</strong>
+                </div>
+                <div class="mini-stat">
+                  <span class="mini-stat-label">Found Reports</span>
+                  <strong id="homeStatFound" class="mini-stat-value">0</strong>
+                </div>
+                <div class="mini-stat mini-stat-success">
+                  <span class="mini-stat-label">Verified Matches</span>
+                  <strong id="homeStatMatched" class="mini-stat-value">0</strong>
+                </div>
+              </div>
+              <div class="preview-match-sample">
+                <div class="sample-pill">Top Active Match</div>
+                <div id="homeTopMatch" class="sample-match-body">
+                  Scanning campus items...
+                </div>
+              </div>
+              <button type="button" class="btn btn-primary btn-block" data-go="match-finder">
+                Open AI Match Finder
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Feature Cards -->
+        <div class="section-header-inline">
+          <div>
+            <h2>How FindIt AI Solves Campus Lost &amp; Found</h2>
+            <p class="section-subtext">End-to-end detective workflow from reporting to verified return.</p>
+          </div>
+          <button type="button" class="btn btn-outline" data-go="agents">
+            Explore All 4 AI Agents
+          </button>
+        </div>
+
+        <div class="grid-4">
+          <article class="feature-card">
+            <div class="icon-box icon-blue">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <path d="m21 15-5-5L5 21"></path>
+              </svg>
+            </div>
+            <h3>1. Image Analysis Agent</h3>
+            <p>Inspects uploaded item photos using local canvas color detection &amp; simulated AI tagging.</p>
+            <span class="tag-simulated">Simulated AI Vision + Local Canvas</span>
+          </article>
+
+          <article class="feature-card">
+            <div class="icon-box icon-sky">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.35-4.35"></path>
+                <path d="M8 11h6"></path>
+              </svg>
+            </div>
+            <h3>2. Matching Agent</h3>
+            <p>Compares descriptions, categories, campus locations, dates, and colors to score matches.</p>
+            <span class="tag-local">Local NLP Scoring (Offline)</span>
+          </article>
+
+          <article class="feature-card">
+            <div class="icon-box icon-indigo">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <path d="m9 12 2 2 4-4"></path>
+              </svg>
+            </div>
+            <h3>3. Verification Agent</h3>
+            <p>Generates privacy-safe ownership questions without ever revealing private identifying details.</p>
+            <span class="tag-local">Privacy Guard Enabled</span>
+          </article>
+
+          <article class="feature-card">
+            <div class="icon-box icon-teal">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+              </svg>
+            </div>
+            <h3>4. Notification Agent</h3>
+            <p>Alerts students immediately when a high-confidence match or verification update occurs.</p>
+            <span class="tag-local">Real-Time In-App Alerts</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. HOME DASHBOARD ==================== -->
+    <section id="page-dashboard" class="page" aria-labelledby="dashboard-title">
+      <div class="container">
+        <div class="welcome-banner">
+          <div>
+            <span class="badge badge-info">Home Dashboard</span>
+            <h1 id="dashboard-title">Welcome back, <span id="dashUserName">Campus Detective</span>!</h1>
+            <p>Report lost or found belongings, run AI image &amp; text matching, manage your reports, and review claims.</p>
+            <div id="dashUserMeta" class="dash-user-meta"></div>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-secondary" data-go="report-lost">+ Report Lost Item</button>
+            <button type="button" class="btn btn-primary" data-go="report-found">+ Report Found Item</button>
+            <button type="button" class="btn btn-outline" data-go="profile">Account &amp; Privacy</button>
+            <button type="button" id="dashLogoutBtn" class="btn btn-ghost">Logout</button>
+          </div>
+        </div>
+
+        <!-- Quick Navigation Tiles -->
+        <div class="dash-quick-grid">
+          <button type="button" class="dash-tile" data-dash-filter="lost">
+            <strong>Browse Lost Items</strong>
+            <small>View open campus lost reports</small>
+          </button>
+          <button type="button" class="dash-tile" data-dash-filter="found">
+            <strong>Browse Found Items</strong>
+            <small>Check items turned in on campus</small>
+          </button>
+          <button type="button" class="dash-tile" data-go="match-finder">
+            <strong>AI Smart Matching</strong>
+            <small>Compare uploaded photos &amp; text</small>
+          </button>
+          <button type="button" class="dash-tile" data-dash-filter="mine">
+            <strong>My Reports</strong>
+            <small>Manage items you submitted</small>
+          </button>
+          <button type="button" class="dash-tile" data-go="notifications">
+            <strong>Notifications</strong>
+            <small id="dashNotifSub">View match &amp; claim alerts</small>
+          </button>
+        </div>
+
+        <!-- KPI Stat Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-icon kpi-lost">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M12 8v4"></path>
+                <path d="M12 16h.01"></path>
+              </svg>
+            </div>
+            <div>
+              <span class="kpi-label">Total Lost Items</span>
+              <strong id="dashTotalLost" class="kpi-value">0</strong>
+              <span id="dashOpenLost" class="kpi-sub">0 currently open</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon kpi-found">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+              </svg>
+            </div>
+            <div>
+              <span class="kpi-label">Total Found Items</span>
+              <strong id="dashTotalFound" class="kpi-value">0</strong>
+              <span id="dashOpenFound" class="kpi-sub">0 awaiting claim</span>
+            </div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-icon kpi-matched">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                <polyline points="22 4 12 14.01 9 11.01"></polyline>
+              </svg>
+            </div>
+            <div>
+              <span class="kpi-label">Successfully Matched Items</span>
+              <strong id="dashTotalMatched" class="kpi-value">0</strong>
+              <span id="dashPotentialMatches" class="kpi-sub">0 AI matches pending check</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Category Breakdown & Quick Agent Actions -->
+        <div class="dashboard-split">
+          <div class="card">
+            <div class="card-header">
+              <h2>Reports by Category</h2>
+              <span class="badge badge-info">Live Data</span>
+            </div>
+            <div id="categoryChart" class="category-chart"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Quick Detective Actions</h2>
+              <span class="badge badge-sim">4 Agents Ready</span>
+            </div>
+            <div class="quick-action-list">
+              <button type="button" class="quick-action-item" data-go="match-finder">
+                <span>
+                  <strong>Run AI Match Finder</strong>
+                  <small>Compare all lost and found descriptions &amp; locations</small>
+                </span>
+                <span class="arrow-chip">&rarr;</span>
+              </button>
+              <button type="button" class="quick-action-item" data-go="verification">
+                <span>
+                  <strong>Verify Ownership</strong>
+                  <small>Answer privacy-safe questions to claim a matched item</small>
+                </span>
+                <span class="arrow-chip">&rarr;</span>
+              </button>
+              <button type="button" class="quick-action-item" data-go="notifications">
+                <span>
+                  <strong>Check Match Notifications</strong>
+                  <small>Review alerts dispatched by the Notification Agent</small>
+                </span>
+                <span class="arrow-chip">&rarr;</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Smart Search & Filters Registry -->
+        <div id="dashRegistryCard" class="card mt-24">
+          <div class="card-header">
+            <div>
+              <h2>Browse &amp; Smart Search</h2>
+              <p class="card-sub">Search and filter lost &amp; found reports stored in the SQLite database.</p>
+            </div>
+            <button type="button" id="clearDashFiltersBtn" class="btn btn-ghost btn-sm">Clear Filters</button>
+          </div>
+          <div class="smart-filter-grid">
+            <input type="search" id="dashSearchInput" class="input input-sm" placeholder="Item name or keyword..." aria-label="Search item name" />
+            <select id="dashCategoryFilter" class="input input-sm" aria-label="Filter by category">
+              <option value="all">All Categories</option>
+            </select>
+            <input type="text" id="dashLocationFilter" class="input input-sm" list="campusLocationsList" placeholder="Filter by location..." aria-label="Filter by location" />
+            <input type="date" id="dashDateFilter" class="input input-sm" aria-label="Filter by date" />
+            <select id="dashTypeFilter" class="input input-sm" aria-label="Filter by status">
+              <option value="all">All Statuses</option>
+              <option value="lost">Lost Only</option>
+              <option value="found">Found Only</option>
+              <option value="matched">Matched / Claimed</option>
+              <option value="mine">My Reports</option>
+            </select>
+          </div>
+          <div id="dashboardItemsGrid" class="items-grid mt-16"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. REPORT LOST ITEM ==================== -->
+    <section id="page-report-lost" class="page" aria-labelledby="lost-title">
+      <div class="container">
+        <div class="page-header">
+          <div>
+            <span class="badge badge-lost">Lost Item Intake</span>
+            <h1 id="lost-title">Report a Lost Item</h1>
+            <p>Submit details and an optional photo. Our AI agents will immediately analyze and search for campus matches.</p>
+          </div>
+        </div>
+
+        <div class="form-layout">
+          <form id="lostItemForm" class="card form-card" novalidate>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="lostName">Item Name <span class="required">*</span></label>
+                <input type="text" id="lostName" class="input" placeholder="e.g., Blue Hydro Flask Bottle" required />
+              </div>
+
+              <div class="form-group">
+                <label for="lostCategory">Category <span class="required">*</span></label>
+                <select id="lostCategory" class="input" required>
+                  <option value="">Select a category...</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="lostDate">Date Lost <span class="required">*</span></label>
+                <input type="date" id="lostDate" class="input" required />
+              </div>
+
+              <div class="form-group">
+                <label for="lostLocation">Campus Location <span class="required">*</span></label>
+                <input type="text" id="lostLocation" class="input" list="campusLocationsList" placeholder="e.g., Central Library - 2nd Floor" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="lostDescription">Item Description <span class="required">*</span></label>
+              <textarea id="lostDescription" class="input textarea" rows="4" placeholder="Describe color, brand, size, stickers, scratches, or where you last used it..." required></textarea>
+              <small class="help-text">Tip: Mention color, brand, and unique marks. Avoid pasting private passwords or full ID numbers.</small>
+            </div>
+
+            <div class="form-group">
+              <label for="lostSecretHint">Private Ownership Clue (Optional, kept hidden)</label>
+              <input type="text" id="lostSecretHint" class="input" placeholder="e.g., Engraving on bottom, lock screen photo, or item inside pocket" />
+              <small class="help-text">Used only by the Verification Agent to confirm ownership safely.</small>
+            </div>
+
+            <div class="form-group">
+              <label for="lostImageInput">Upload Item Photo (Optional)</label>
+              <div class="upload-box">
+                <input type="file" id="lostImageInput" class="file-input" accept="image/*" />
+                <div class="upload-actions-row">
+                  <label for="lostImageInput" class="btn btn-secondary">Choose Image File</label>
+                  <button type="button" class="btn btn-outline btn-sm sample-photo-btn" data-target="lost">
+                    Use Sample Demo Photo
+                  </button>
+                  <button type="button" class="btn btn-ghost btn-sm clear-photo-btn" data-target="lost">
+                    Clear Photo
+                  </button>
+                </div>
+                <small class="help-text">Supports JPG, PNG, WebP. Analyzed locally in your browser.</small>
+              </div>
+            </div>
+
+            <div id="lostFormError" class="form-error" role="alert" hidden></div>
+
+            <div class="form-submit-row">
+              <button type="submit" class="btn btn-primary btn-lg">
+                Submit Lost Report &amp; Scan Matches
+              </button>
+            </div>
+          </form>
+
+          <!-- Live Preview & Image Analysis Agent Panel -->
+          <aside class="card analysis-sidebar">
+            <div class="card-header">
+              <h2>Image Analysis Agent</h2>
+              <span class="badge badge-sim">Simulated AI Vision</span>
+            </div>
+            <div id="lostImagePreviewBox" class="image-preview-box">
+              <div class="preview-placeholder">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                  <path d="m21 15-5-5L5 21"></path>
+                </svg>
+                <p>No photo uploaded yet</p>
+                <span>Upload an image or click "Use Sample Demo Photo" to preview and analyze.</span>
+              </div>
+            </div>
+            <div id="lostImageAnalysisOutput" class="analysis-output">
+              <p class="muted-note">Waiting for an image upload. Color detection runs locally via HTML5 Canvas; object tagging is simulated without paid APIs.</p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. REPORT FOUND ITEM ==================== -->
+    <section id="page-report-found" class="page" aria-labelledby="found-title">
+      <div class="container">
+        <div class="page-header">
+          <div>
+            <span class="badge badge-found">Found Item Intake</span>
+            <h1 id="found-title">Report a Found Item</h1>
+            <p>Log an item you found on campus. Private details are masked automatically when generating verification questions.</p>
+          </div>
+        </div>
+
+        <div class="form-layout">
+          <form id="foundItemForm" class="card form-card" novalidate>
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="foundName">Item Name <span class="required">*</span></label>
+                <input type="text" id="foundName" class="input" placeholder="e.g., Insulated Blue Water Bottle" required />
+              </div>
+
+              <div class="form-group">
+                <label for="foundCategory">Category <span class="required">*</span></label>
+                <select id="foundCategory" class="input" required>
+                  <option value="">Select a category...</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="foundDate">Date Found <span class="required">*</span></label>
+                <input type="date" id="foundDate" class="input" required />
+              </div>
+
+              <div class="form-group">
+                <label for="foundTime">Time Found <span class="required">*</span></label>
+                <input type="time" id="foundTime" class="input" required />
+              </div>
+
+              <div class="form-group form-group-full">
+                <label for="foundLocation">Campus Location <span class="required">*</span></label>
+                <input type="text" id="foundLocation" class="input" list="campusLocationsList" placeholder="e.g., Central Library - Study Table" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="foundDescription">Public Item Description <span class="required">*</span></label>
+              <textarea id="foundDescription" class="input textarea" rows="4" placeholder="Describe general appearance (color, item type, condition)..." required></textarea>
+            </div>
+
+            <div class="form-group">
+              <label for="foundPrivateDetail">Private Identifying Detail (Hidden from Claimants)</label>
+              <input type="text" id="foundPrivateDetail" class="input" placeholder="e.g., NASA sticker on lid, initials 'A.K.' inside, or serial #8492" />
+              <small class="help-text">Never revealed in verification questions! Used by the Verification Agent to test claimants.</small>
+            </div>
+
+            <div class="form-group">
+              <label for="foundImageInput">Upload Item Photo (Optional)</label>
+              <div class="upload-box">
+                <input type="file" id="foundImageInput" class="file-input" accept="image/*" />
+                <div class="upload-actions-row">
+                  <label for="foundImageInput" class="btn btn-secondary">Choose Image File</label>
+                  <button type="button" class="btn btn-outline btn-sm sample-photo-btn" data-target="found">
+                    Use Sample Demo Photo
+                  </button>
+                  <button type="button" class="btn btn-ghost btn-sm clear-photo-btn" data-target="found">
+                    Clear Photo
+                  </button>
+                </div>
+                <small class="help-text">Supports JPG, PNG, WebP. Analyzed locally in your browser.</small>
+              </div>
+            </div>
+
+            <div id="foundFormError" class="form-error" role="alert" hidden></div>
+
+            <div class="form-submit-row">
+              <button type="submit" class="btn btn-primary btn-lg">
+                Submit Found Report &amp; Run AI Matching
+              </button>
+            </div>
+          </form>
+
+          <!-- Live Preview & Image Analysis Agent Panel -->
+          <aside class="card analysis-sidebar">
+            <div class="card-header">
+              <h2>Image Analysis Agent</h2>
+              <span class="badge badge-sim">Simulated AI Vision</span>
+            </div>
+            <div id="foundImagePreviewBox" class="image-preview-box">
+              <div class="preview-placeholder">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                  <path d="m21 15-5-5L5 21"></path>
+                </svg>
+                <p>No photo uploaded yet</p>
+                <span>Upload an image or click "Use Sample Demo Photo" to preview and analyze.</span>
+              </div>
+            </div>
+            <div id="foundImageAnalysisOutput" class="analysis-output">
+              <p class="muted-note">Waiting for an image upload. Color detection runs locally via HTML5 Canvas; object tagging is simulated without paid APIs.</p>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. AI MATCH FINDER ==================== -->
+    <section id="page-match-finder" class="page" aria-labelledby="match-title">
+      <div class="container">
+        <div class="page-header">
+          <div>
+            <span class="badge badge-sim">Deterministic Image Pixel Grid + Local NLP Matching</span>
+            <h1 id="match-title">AI Image &amp; Text Match Finder</h1>
+            <p>Compares uploaded photo 4&times;4 color signatures, item descriptions, categories, campus locations, and dates using real similarity math—never random percentages.</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" id="runMatchScanBtn" class="btn btn-primary">
+              Run AI Agent Scan
+            </button>
+          </div>
+        </div>
+
+        <!-- Match Controls -->
+        <div class="card match-toolbar">
+          <div class="toolbar-group">
+            <label for="matchFocusLost">Focus on Lost Item:</label>
+            <select id="matchFocusLost" class="input input-sm">
+              <option value="all">All Open Lost Items</option>
+            </select>
+          </div>
+          <div class="toolbar-group">
+            <label for="matchMinScore">Minimum Match %:</label>
+            <select id="matchMinScore" class="input input-sm">
+              <option value="35">35%+ (Broad)</option>
+              <option value="50" selected>50%+ (Recommended)</option>
+              <option value="70">70%+ (High Confidence)</option>
+            </select>
+          </div>
+          <div id="matchPipelineStatus" class="pipeline-status">
+            Matching Agent ready.
+          </div>
+        </div>
+
+        <div id="matchesList" class="matches-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. CLAIM ITEM & OWNERSHIP VERIFICATION ==================== -->
+    <section id="page-verification" class="page" aria-labelledby="verify-title">
+      <div class="container">
+        <div class="page-header">
+          <div>
+            <span class="badge badge-safe">Privacy Guard Active • No Contact Info Exposed</span>
+            <h1 id="verify-title">Claim Item &amp; Ownership Verification</h1>
+            <p>Submit a claim request for a matching item, answer privacy-safe verification questions, and communicate safely with the reporter.</p>
+          </div>
+        </div>
+
+        <div class="verification-layout">
+          <div class="card">
+            <div class="card-header">
+              <h2>Submit Ownership Claim Request</h2>
+            </div>
+            <div class="form-group">
+              <label for="verifyMatchSelect">Select Item or Matched Candidate</label>
+              <select id="verifyMatchSelect" class="input"></select>
+            </div>
+
+            <div id="verifyMatchSummary" class="verify-summary"></div>
+
+            <div class="privacy-notice">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+              <div>
+                <strong>Privacy Protection Guarantee:</strong>
+                <span>Personal emails, phone numbers, serial numbers, and hidden finder clues are never revealed publicly. Reporters review claims and chat inside the app.</span>
+              </div>
+            </div>
+
+            <form id="verificationForm" class="verify-questions-form">
+              <div id="verifyQuestionsContainer"></div>
+              <div class="verify-question-card">
+                <label for="claimProofNoteInput">Safe Message / Additional Proof for Reporter <span class="required">*</span></label>
+                <textarea id="claimProofNoteInput" class="input textarea" rows="2" placeholder="Describe proof of ownership or suggest a safe campus pickup window..." required></textarea>
+              </div>
+              <div id="verifyFormActions" class="form-submit-row">
+                <button type="submit" class="btn btn-primary btn-lg">
+                  Submit Claim Request
+                </button>
+              </div>
+            </form>
+
+            <div id="verifyResultBox" class="verify-result" hidden></div>
+          </div>
+
+          <aside class="card verify-sidebar">
+            <div class="card-header">
+              <h2>Active Claim Requests &amp; Safe Chat</h2>
+              <span class="badge badge-info">Reporter Review</span>
+            </div>
+            <div id="claimsReviewList" class="claims-review-list"></div>
+            <div class="divider"></div>
+            <h3>Verified Matches Log</h3>
+            <div id="verifiedHistoryList" class="verified-history-list"></div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. NOTIFICATIONS PAGE ==================== -->
+    <section id="page-notifications" class="page" aria-labelledby="notif-title">
+      <div class="container">
+        <div class="page-header">
+          <div>
+            <span class="badge badge-info">Notification Agent</span>
+            <h1 id="notif-title">Match Notifications</h1>
+            <p>Real-time alerts generated whenever a possible campus match or ownership verification occurs.</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" id="markAllReadBtn" class="btn btn-secondary">Mark All Read</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="notif-filters">
+            <button type="button" class="chip-btn active" data-notif-filter="all">All</button>
+            <button type="button" class="chip-btn" data-notif-filter="unread">Unread</button>
+            <button type="button" class="chip-btn" data-notif-filter="match">Possible Matches</button>
+            <button type="button" class="chip-btn" data-notif-filter="claim">Claims &amp; Messages</button>
+            <button type="button" class="chip-btn" data-notif-filter="verified">Approved / Verified</button>
+          </div>
+          <div id="notificationsList" class="notifications-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 8. AI AGENT SYSTEM PAGE ==================== -->
+    <section id="page-agents" class="page" aria-labelledby="agents-title">
+      <div class="container">
+        <div class="page-header">
+          <div>
+            <span class="badge badge-sim">Multi-Agent Architecture (Client-Side Simulation)</span>
+            <h1 id="agents-title">FindIt AI Agent System</h1>
+            <p>Four specialized agents collaborate in sequence to turn raw campus reports into verified item returns—without requiring paid external APIs.</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" id="runAgentWorkflowDemoBtn" class="btn btn-primary">
+              Run Interactive Agent Workflow
+            </button>
+          </div>
+        </div>
+
+        <!-- Visual Workflow Pipeline -->
+        <div class="card workflow-card">
+          <div class="card-header">
+            <h2>Collaborative Agent Workflow</h2>
+            <span id="workflowRunBadge" class="badge badge-info">Ready to Simulate</span>
+          </div>
+          <div class="workflow-pipeline" id="agentWorkflowPipeline">
+            <div class="workflow-step" data-agent-step="1">
+              <div class="step-num">1</div>
+              <strong>Image Analysis Agent</strong>
+              <p>Extracts dominant color via Canvas &amp; simulates object tags</p>
+              <span class="step-status" id="wfStep1Status">Idle</span>
+            </div>
+            <div class="workflow-arrow" aria-hidden="true">&rarr;</div>
+            <div class="workflow-step" data-agent-step="2">
+              <div class="step-num">2</div>
+              <strong>Matching Agent</strong>
+              <p>Scores description, category, date &amp; location overlap</p>
+              <span class="step-status" id="wfStep2Status">Idle</span>
+            </div>
+            <div class="workflow-arrow" aria-hidden="true">&rarr;</div>
+            <div class="workflow-step" data-agent-step="3">
+              <div class="step-num">3</div>
+              <strong>Verification Agent</strong>
+              <p>Crafts safe ownership questions without private leaks</p>
+              <span class="step-status" id="wfStep3Status">Idle</span>
+            </div>
+            <div class="workflow-arrow" aria-hidden="true">&rarr;</div>
+            <div class="workflow-step" data-agent-step="4">
+              <div class="step-num">4</div>
+              <strong>Notification Agent</strong>
+              <p>Dispatches match alerts &amp; updates dashboard status</p>
+              <span class="step-status" id="wfStep4Status">Idle</span>
+            </div>
+          </div>
+          <div id="workflowLogOutput" class="workflow-log" aria-live="polite">
+            Click <strong>"Run Interactive Agent Workflow"</strong> above to watch all four agents process a live campus case step by step.
+          </div>
+        </div>
+
+        <!-- Dedicated Agent Cards -->
+        <div class="agents-detail-grid mt-24">
+          <article class="card agent-detail-card">
+            <div class="agent-card-top">
+              <div class="icon-box icon-blue">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                  <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                  <path d="m21 15-5-5L5 21"></path>
+                </svg>
+              </div>
+              <div>
+                <h3>Image Analysis Agent</h3>
+                <span class="badge badge-sim">Simulated AI Vision + Local Canvas</span>
+              </div>
+            </div>
+            <p><strong>Role:</strong> Analyses uploaded item images where supported to enrich matching signals.</p>
+            <ul class="agent-spec-list">
+              <li><strong>Real Local Processing:</strong> Reads image dimensions, aspect ratio, and samples pixel colors using HTML5 <code>&lt;canvas&gt;</code>.</li>
+              <li><strong>Simulated AI Labeling:</strong> Infers visual tags from the dominant color + item context (transparently marked as simulated, no paid vision API).</li>
+              <li><strong>Outputs:</strong> Dominant color name, color hex swatch, resolution, and simulated visual tags.</li>
+            </ul>
+          </article>
+
+          <article class="card agent-detail-card">
+            <div class="agent-card-top">
+              <div class="icon-box icon-sky">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <path d="m21 21-4.35-4.35"></path>
+                </svg>
+              </div>
+              <div>
+                <h3>Matching Agent</h3>
+                <span class="badge badge-local">Local NLP &amp; Weighted Scorer</span>
+              </div>
+            </div>
+            <p><strong>Role:</strong> Compares lost and found item descriptions, categories, dates, and locations.</p>
+            <ul class="agent-spec-list">
+              <li><strong>Text Intelligence:</strong> Tokenizes descriptions, removes stop words, expands campus synonyms (e.g., laptop/macbook, bottle/flask), and computes similarity.</li>
+              <li><strong>Weighted Formula:</strong> Category (25%) + Description Similarity (35%) + Location Proximity (20%) + Date Closeness (10%) + Visual Color Match (10%).</li>
+              <li><strong>Outputs:</strong> Ranked match percentage (0–99%) and transparent match reasons.</li>
+            </ul>
+          </article>
+
+          <article class="card agent-detail-card">
+            <div class="agent-card-top">
+              <div class="icon-box icon-indigo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                  <path d="m9 12 2 2 4-4"></path>
+                </svg>
+              </div>
+              <div>
+                <h3>Verification Agent</h3>
+                <span class="badge badge-safe">Privacy-Safe Question Generator</span>
+              </div>
+            </div>
+            <p><strong>Role:</strong> Generates safe ownership verification questions without exposing private identifying details.</p>
+            <ul class="agent-spec-list">
+              <li><strong>Privacy Redaction:</strong> Strips serial numbers, student IDs, emails, phone numbers, and hidden finder notes from all prompts.</li>
+              <li><strong>Question Set:</strong> Asks about distinctive hidden marks, approximate lost zone, and item-specific details.</li>
+              <li><strong>Outputs:</strong> Verification confidence score &amp; pickup authorization when verified.</li>
+            </ul>
+          </article>
+
+          <article class="card agent-detail-card">
+            <div class="agent-card-top">
+              <div class="icon-box icon-teal">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+              </div>
+              <div>
+                <h3>Notification Agent</h3>
+                <span class="badge badge-local">Event &amp; Alert Dispatcher</span>
+              </div>
+            </div>
+            <p><strong>Role:</strong> Monitors matching and verification events to display timely match notifications.</p>
+            <ul class="agent-spec-list">
+              <li><strong>Auto-Dispatch:</strong> Creates persistent alerts in <code>localStorage</code> whenever matches exceed threshold or pass verification.</li>
+              <li><strong>Toast &amp; Badge UI:</strong> Updates the top navigation badge and displays non-intrusive live toast popups.</li>
+              <li><strong>Outputs:</strong> Actionable notifications linking directly to Match Finder or Ownership Verification.</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 9. MY PROFILE & PRIVACY SETTINGS ==================== -->
+    <section id="page-profile" class="page" aria-labelledby="profile-title">
+      <div class="container">
+        <div class="page-header">
+          <div>
+            <span class="badge badge-info">Account &amp; Privacy Settings</span>
+            <h1 id="profile-title">My Profile &amp; Account Security</h1>
+            <p>Manage your connected email, +91 phone number, Google account status, strong password, and campus reports.</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" id="profileLogoutBtn" class="btn btn-secondary">Logout</button>
+          </div>
+        </div>
+
+        <div class="profile-top-grid">
+          <div class="card">
+            <div class="card-header">
+              <h2>Account &amp; Linked Identities</h2>
+              <span id="profileAuthBadge" class="badge badge-safe">SQLite + PBKDF2 Secured</span>
+            </div>
+            <div id="profileInfoBox" class="profile-info-box"></div>
+            <div class="divider"></div>
+            <div id="googleSettingsBox" class="google-settings-box"></div>
+            <div class="privacy-notice mt-12">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+              <div>
+                <strong>Privacy &amp; Data Access Policy:</strong>
+                <span>Lost &amp; Found Detective only uses your name, email, and +91 phone to authenticate your account and coordinate verified item returns. It never accesses Google Drive, Gmail messages, contacts, or unrelated private data.</span>
+              </div>
+            </div>
+          </div>
+
+          <form id="changePasswordForm" class="card" novalidate>
+            <div class="card-header">
+              <h2>Change Password</h2>
+              <span class="badge badge-local">Strong Rules Enforced</span>
+            </div>
+            <div class="form-group">
+              <label for="currentPassInput">Current Password <span class="required">*</span></label>
+              <div class="password-input-wrap">
+                <input type="password" id="currentPassInput" class="input" required />
+                <button type="button" id="toggleCurrentPassBtn" class="password-toggle-btn" aria-label="Show current password">Show</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="newPassInput">New Strong Password <span class="required">*</span></label>
+              <div class="password-input-wrap">
+                <input type="password" id="newPassInput" class="input" placeholder="8+ chars, A-Z, a-z, 0-9, symbol" required />
+                <button type="button" id="toggleNewPassBtn" class="password-toggle-btn" aria-label="Show new password">Show</button>
+              </div>
+            </div>
+            <div class="password-strength-box" id="changeStrengthBox">
+              <div class="strength-header">
+                <span>New Password Strength:</span>
+                <strong id="changeStrengthLabel">Not Entered</strong>
+              </div>
+              <div class="strength-meter-track">
+                <div id="changeStrengthFill" class="strength-meter-fill"></div>
+              </div>
+              <ul class="strength-rules" id="changeStrengthRules">
+                <li data-rule="length">Minimum 8 characters</li>
+                <li data-rule="upper">At least one uppercase letter (A–Z)</li>
+                <li data-rule="lower">At least one lowercase letter (a–z)</li>
+                <li data-rule="number">At least one number (0–9)</li>
+                <li data-rule="symbol">At least one special symbol (@, #, $, %, &amp;, etc.)</li>
+              </ul>
+            </div>
+            <div id="changePassError" class="form-error" role="alert" hidden></div>
+            <div id="changePassSuccess" class="auth-success-msg" role="status" hidden></div>
+            <button type="submit" class="btn btn-primary mt-12">Update Password</button>
+          </form>
+        </div>
+
+        <div class="profile-lists-grid mt-24">
+          <div class="card">
+            <div class="card-header">
+              <h2>My Lost Reports</h2>
+              <button type="button" class="btn btn-xs btn-secondary" data-go="report-lost">+ New</button>
+            </div>
+            <div id="profileLostList" class="profile-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>My Found Reports</h2>
+              <button type="button" class="btn btn-xs btn-secondary" data-go="report-found">+ New</button>
+            </div>
+            <div id="profileFoundList" class="profile-list"></div>
+          </div>
+        </div>
+
+        <div class="card mt-24">
+          <div class="card-header">
+            <h2>My Claim Requests &amp; Safe Messages</h2>
+            <span class="badge badge-safe">Private Contact Info Hidden</span>
+          </div>
+          <div id="profileClaimsList" class="claims-review-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Campus Locations Autocomplete Datalist -->
+  <datalist id="campusLocationsList">
+    <option value="Central Library - 1st Floor"></option>
+    <option value="Central Library - 2nd Floor"></option>
+    <option value="Engineering Block A - Lab 204"></option>
+    <option value="Student Cafeteria"></option>
+    <option value="Main Auditorium"></option>
+    <option value="Sports Complex"></option>
+    <option value="Science Building - Lecture Hall 3"></option>
+    <option value="North Hostel Courtyard"></option>
+    <option value="Campus Bus Stop"></option>
+  </datalist>
+
+  <!-- Judge Tour / Demo Guide Modal -->
+  <div id="demoModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="demoModalTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="demoModalTitle">Hackathon Judge Demo Guide</h2>
+        <button type="button" id="closeDemoModalBtn" class="btn btn-ghost btn-sm" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p>Use this 60-second walkthrough to showcase <strong>FindIt AI – Smart Campus Lost &amp; Found System</strong>:</p>
+        <ol class="tour-steps">
+          <li><strong>Dashboard Overview:</strong> Show Total Lost, Found, and Verified Matched counts powered by local browser storage.</li>
+          <li><strong>Report Lost / Found + Image Agent:</strong> Open <em>Report Lost</em> or click <em>Use Sample Demo Photo</em> to show live preview &amp; local Canvas color + simulated AI vision tagging.</li>
+          <li><strong>AI Match Finder:</strong> View ranked match percentages with full breakdowns (Description, Category, Location, Date, Color).</li>
+          <li><strong>Privacy-Safe Verification:</strong> Click <em>Verify Ownership</em> on any match (e.g., Blue Hydro Flask &rarr; clue hint for demo: <code>NASA sticker</code> or <code>library</code>) to see how private details stay hidden.</li>
+          <li><strong>Live Simulation Button:</strong> Click <strong>"+ Simulate Live Match"</strong> in the top bar at any time to inject a fresh campus report and trigger all 4 AI agents live!</li>
+        </ol>
+      </div>
+      <div class="modal-footer">
+        <button type="button" id="modalGoMatchesBtn" class="btn btn-primary">Go to AI Match Finder</button>
+        <button type="button" id="modalCloseBtn" class="btn btn-secondary">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>FindIt AI – Smart Campus Lost &amp; Found System</strong>
+        <span>Problem Statement: The Lost &amp; Found Detective</span>
+      </div>
+      <div class="footer-note">
+        Python + SQLite Backend • PBKDF2-SHA256 Auth • Deterministic AI Image &amp; Text Matching
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/agents.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
