@@ -1659,9 +1659,10 @@ class FindItHandler(BaseHTTPRequestHandler):
 
 def main() -> None:
     init_db()
+    host = get_config("HOST", "0.0.0.0")
     port = int(get_config("PORT", "8765"))
-    server = ThreadingHTTPServer(("127.0.0.1", port), FindItHandler)
-    print(f"FindIt AI – Lost & Found Detective running at http://localhost:{port}")
+    server = ThreadingHTTPServer((host, port), FindItHandler)
+    print(f"FindIt AI – Lost & Found Detective running at http://{host}:{port}", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

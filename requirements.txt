@@ -1,0 +1,2 @@
+# Uses Python 3 standard library only (http.server, sqlite3, hashlib, hmac, secrets).
+# No external PyPI packages required.
